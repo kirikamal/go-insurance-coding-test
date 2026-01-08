@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2024_08_24_100341) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_08_063036) do
   create_table "ages", force: :cascade do |t|
     t.integer "age_maximum", null: false
     t.integer "age_minimum", null: false
@@ -116,6 +116,15 @@ ActiveRecord::Schema[8.1].define(version: 2024_08_24_100341) do
     t.index ["quote_id"], name: "index_quotes_to_destinations_on_quote_id"
   end
 
+  create_table "travellers", force: :cascade do |t|
+    t.integer "age", null: false
+    t.datetime "created_at", null: false
+    t.boolean "is_adult", default: false, null: false
+    t.integer "quote_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["quote_id"], name: "index_travellers_on_quote_id"
+  end
+
   create_table "trip_types", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "label", null: false
@@ -132,4 +141,5 @@ ActiveRecord::Schema[8.1].define(version: 2024_08_24_100341) do
   add_foreign_key "quotes", "trip_types"
   add_foreign_key "quotes_to_destinations", "destinations"
   add_foreign_key "quotes_to_destinations", "quotes"
+  add_foreign_key "travellers", "quotes"
 end
