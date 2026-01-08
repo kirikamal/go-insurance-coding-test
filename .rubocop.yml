@@ -9,11 +9,6 @@ inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 
 Style/StringLiterals:
   Enabled: true
-  EnforcedStyle: single_quotes
-
-Layout/IndentationStyle:
-  Enabled: true
-  EnforcedStyle: tabs
-
-Layout/EmptyLinesAroundClassBody:
-  Enabled: true
+  EnforcedStyle: double_quotes
+  Include:
+    - "Gemfile"
