@@ -11,4 +11,13 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
+
+  # insurance quote routes
+  root "quotes#new"
+
+  resources :quotes, only: [ :new, :create, :show ] do
+    member do
+      post :calculate
+    end
+  end
 end

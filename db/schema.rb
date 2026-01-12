@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2024_08_24_100341) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_09_031613) do
   create_table "ages", force: :cascade do |t|
     t.integer "age_maximum", null: false
     t.integer "age_minimum", null: false
@@ -83,7 +83,6 @@ ActiveRecord::Schema[8.1].define(version: 2024_08_24_100341) do
   end
 
   create_table "quotes", force: :cascade do |t|
-    t.integer "age", null: false
     t.integer "cover_id", null: false
     t.datetime "created_at", null: false
     t.boolean "cruise", default: false
@@ -95,7 +94,6 @@ ActiveRecord::Schema[8.1].define(version: 2024_08_24_100341) do
     t.date "start_date", null: false
     t.integer "trip_type_id", null: false
     t.datetime "updated_at", null: false
-    t.index ["age"], name: "index_quotes_on_age"
     t.index ["cover_id"], name: "index_quotes_on_cover_id"
     t.index ["cruise"], name: "index_quotes_on_cruise"
     t.index ["end_date"], name: "index_quotes_on_end_date"
@@ -116,6 +114,17 @@ ActiveRecord::Schema[8.1].define(version: 2024_08_24_100341) do
     t.index ["quote_id"], name: "index_quotes_to_destinations_on_quote_id"
   end
 
+  create_table "travellers", force: :cascade do |t|
+    t.integer "age", null: false
+    t.datetime "created_at", null: false
+    t.boolean "is_adult", default: false, null: false
+    t.integer "quote_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["age"], name: "index_travellers_on_age"
+    t.index ["is_adult"], name: "index_travellers_on_is_adult"
+    t.index ["quote_id"], name: "index_travellers_on_quote_id"
+  end
+
   create_table "trip_types", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "label", null: false
@@ -132,4 +141,5 @@ ActiveRecord::Schema[8.1].define(version: 2024_08_24_100341) do
   add_foreign_key "quotes", "trip_types"
   add_foreign_key "quotes_to_destinations", "destinations"
   add_foreign_key "quotes_to_destinations", "quotes"
+  add_foreign_key "travellers", "quotes"
 end
