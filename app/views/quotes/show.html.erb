@@ -1,0 +1,148 @@
+<div class="min-h-screen bg-gray-50 py-8" data-controller="quote-calculator" data-quote-calculator-quote-id-value="<%= @quote.id %>">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8">
+      <h1 class="text-3xl font-bold text-gray-900">Travel Insurance Quote</h1>
+    </div>
+
+    <div class="bg-white shadow-md rounded-lg p-6 mb-8">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Trip Summary</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+        <div>
+          <span class="font-medium text-gray-700">Trip Type:</span>
+          <span class="text-gray-600"><%= @quote.trip_type.label %></span>
+        </div>
+        <div>
+          <span class="font-medium text-gray-700">Dates:</span>
+          <span class="text-gray-600"><%= @quote.start_date.strftime("%b %d, %Y") %> - <%= @quote.end_date.strftime("%b %d, %Y") %></span>
+        </div>
+        <div>
+          <span class="font-medium text-gray-700">Duration:</span>
+          <span class="text-gray-600"><%= @quote.number_of_trip_days %> days</span>
+        </div>
+        <div>
+          <span class="font-medium text-gray-700">Destinations:</span>
+          <span class="text-gray-600"><%= @quote.destinations.pluck(:label).join(", ") %></span>
+        </div>
+        <div>
+          <span class="font-medium text-gray-700">Travellers:</span>
+          <span class="text-gray-600"><%= pluralize(@quote.number_of_travellers, "traveller") %> (ages: <%= @quote.travellers.pluck(:age).join(", ") %>)</span>
+        </div>
+        <div>
+          <span class="font-medium text-gray-700">Excess:</span>
+          <span class="text-gray-600"><%= @quote.excess.label %></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white shadow-md rounded-lg p-6 mb-8">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Optional Add-ons</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="flex items-start">
+          <div class="flex items-center h-5">
+            <%= check_box_tag "cruise", "1", false,
+                  class: "h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded",
+                  data: {
+                    quote_calculator_target: "cruiseCheckbox",
+                    action: "change->quote-calculator#toggleCruise"
+                  } %>
+          </div>
+          <div class="ml-3">
+            <%= label_tag "cruise", "Cruise Cover", class: "font-medium text-gray-700" %>
+            <% if @quote.highest_destination %>
+              <p class="text-xs text-gray-400 mt-1">
+                +$<%= number_with_precision(@quote.highest_destination.cruise_add_on_amount, precision: 2) %> per traveller
+              </p>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="flex items-start">
+          <div class="flex items-center h-5">
+            <%= check_box_tag "snow", "1", false,
+                  class: "h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded",
+                  data: {
+                    quote_calculator_target: "snowCheckbox",
+                    action: "change->quote-calculator#toggleSnow"
+                  } %>
+          </div>
+          <div class="ml-3">
+            <%= label_tag "snow", "Snow Cover", class: "font-medium text-gray-700" %>
+            <% if @quote.highest_destination %>
+              <p class="text-xs text-gray-400 mt-1">
+                $<%= number_with_precision(@quote.highest_destination.ski_per_day_amount, precision: 2) %> per day per traveller
+              </p>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 hidden" data-quote-calculator-target="snowDates">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-blue-50 rounded-lg">
+          <div>
+            <%= label_tag "snow_start_date", "Skiing Start Date", class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= date_field_tag "snow_start_date", @quote.start_date,
+                  min: @quote.start_date,
+                  max: @quote.end_date,
+                  class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm",
+                  data: { action: "change->quote-calculator#updatePrices" } %>
+          </div>
+          <div>
+            <%= label_tag "snow_end_date", "Skiing End Date", class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= date_field_tag "snow_end_date", @quote.end_date,
+                  min: @quote.start_date,
+                  max: @quote.end_date,
+                  class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm",
+                  data: { action: "change->quote-calculator#updatePrices" } %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <% @quote_options.each do |option| %>
+        <% cover = option[:cover] %>
+        <% pricing = option[:base] %>
+        <div class="bg-white shadow-md rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
+        <div class="<%= cover.cover_type == 'basic' ? 'bg-gray-500' : cover.cover_type == 'plus'  ? 'bg-blue-500' : 'bg-purple-500' %> px-6 py-4">
+            <h3 class="text-xl font-bold text-white"><%= cover.label %></h3>
+            <p class="text-sm text-white opacity-90">Coverage Level</p>
+          </div>
+
+          <div class="p-6">
+            <div class="text-center mb-6">
+              <div class="text-4xl font-bold text-gray-900" data-quote-calculator-target="<%= cover.cover_type.downcase %>Price">
+                $<%= number_with_precision(pricing[:total], precision: 2) %>
+              </div>
+              <p class="text-sm text-gray-500 mt-1">Total Premium</p>
+            </div>
+
+            <div class="space-y-2 text-sm border-t border-gray-200 pt-4">
+              <div class="flex justify-between">
+                <span class="text-gray-600">Base Premium:</span>
+                <span class="font-medium text-gray-900">$<%= number_with_precision(pricing[:base_premium], precision: 2) %></span>
+              </div>
+              <div class="flex justify-between" data-quote-calculator-target="<%= cover.cover_type.downcase %>CruiseRow" style="display: none;">
+                <span class="text-gray-600">Cruise Add-on:</span>
+                <span class="font-medium text-blue-600" data-quote-calculator-target="<%= cover.cover_type.downcase %>CruiseAmount">$0.00</span>
+              </div>
+              <div class="flex justify-between" data-quote-calculator-target="<%= cover.cover_type.downcase %>SnowRow" style="display: none;">
+                <span class="text-gray-600">Snow Add-on:</span>
+                <span class="font-medium text-blue-600" data-quote-calculator-target="<%= cover.cover_type.downcase %>SnowAmount">$0.00</span>
+              </div>
+            </div>
+
+            <div class="mt-6">
+              <button type="button" class="w-full <%= cover.cover_type == 'basic' ? 'bg-gray-500 hover:bg-gray-700' : cover.cover_type == 'plus' ? 'bg-blue-500 hover:bg-blue-700' : 'bg-purple-500 hover:bg-purple-700' %> text-white font-semibold py-3 px-4 rounded-lg transition-all">
+                Select <%= cover.label %>
+              </button>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="text-center">
+      <%= link_to "Get New Quote", new_quote_path, class: "text-blue-600 hover:text-blue-800 font-medium" %>
+    </div>
+  </div>
+</div>
