@@ -100,7 +100,6 @@ RSpec.describe QuotesController, type: :controller do
       it 'returns pricing for all three covers' do
         subject
         res = JSON.parse(response.body)
-        # binding.pry
         # res = {"basic"=>{"base_premium"=>1.65, "cruise_addon"=>0.0, "snow_addon"=>0.0, "total"=>1.65},
         #  "plus"=>{"base_premium"=>2.4, "cruise_addon"=>0.0, "snow_addon"=>0.0, "total"=>2.4},
         #  "elite"=>{"base_premium"=>2.56, "cruise_addon"=>0.0, "snow_addon"=>0.0, "total"=>2.56}}

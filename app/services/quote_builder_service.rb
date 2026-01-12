@@ -27,15 +27,6 @@ class QuoteBuilderService < ApplicationService
     end
   end
 
-  # def build_for_cover(cover, include_cruise: false, include_snow: false)
-  #   PremiumCalculatorService.call(
-  #     quote,
-  #     cover,
-  #     include_cruise: include_cruise,
-  #     include_snow: include_snow
-  #   )
-  # end
-
   def calculate_base(cover)
     PremiumCalculatorService.call(quote, cover, include_cruise: false, include_snow: false)
   end
