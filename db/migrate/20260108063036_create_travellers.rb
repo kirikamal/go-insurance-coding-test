@@ -7,5 +7,8 @@ class CreateTravellers < ActiveRecord::Migration[8.1]
 
       t.timestamps
     end
+
+    add_index :travellers, :age
+    add_index :travellers, :is_adult
   end
 end
